@@ -1,0 +1,7 @@
+import {
+  "skitse/magika/nn",
+  "moonbitlang/core/bench",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
