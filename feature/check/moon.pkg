@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/string",
+  "skitse/magika/feature",
+  "skitse/magika/feature/internal/window",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")
