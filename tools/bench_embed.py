@@ -1,111 +1,95 @@
-"""试验：几种把权重写进 MoonBit 源码的办法，各量编译、运行、内存和体积。只在试验分支用。"""
-import base64
+"""试验：卷积那一层的几种写法各要多久、结果差多少。只在试验分支用。"""
 import pathlib
 import subprocess
 import tempfile
-import urllib.request
-import zlib
-
-URL = "https://raw.githubusercontent.com/google/magika/python-v1.0.3/assets/models/standard_v3_3/model.onnx"
 
 
-def lines(items, per):
-    return "\n".join("  " + " ".join(items[i:i + per]) for i in range(0, len(items), per))
-
-
-def array_literal(d):
-    return "let data : Bytes = [\n" + lines([f"0x{b:02x}," for b in d], 12) + "\n]\n", "data"
-
-
-def bytes_literal(d):
-    chunks = ['b"' + "".join(f"\\x{b:02x}" for b in d[i:i + 4096]) + '",' for i in range(0, len(d), 4096)]
-    return "let chunks : Array[Bytes] = [\n" + lines(chunks, 1) + "\n]\n", "join(chunks)"
-
-
-def base64_string(d):
-    s = base64.b64encode(d).decode()
-    body = "\n".join("  #|" + s[i:i + 100] for i in range(0, len(s), 100))
-    return "let text : String =\n" + body + "\n", "@base64.decode_lossy(text, ignore_whitespace=true)"
-
-
-def uint_array(d):
-    w = [f"0x{int.from_bytes(d[i:i + 4], 'little'):08x}," for i in range(0, len(d), 4)]
-    return "let words : FixedArray[UInt] = [\n" + lines(w, 8) + "\n]\n", ""
-
-
-COMMON = """
-fn word(d : Bytes, i : Int) -> UInt {
-  d[i].to_uint() | (d[i + 1].to_uint() << 8) | (d[i + 2].to_uint() << 16) | (d[i + 3].to_uint() << 24)
-}
-
-fn join(chunks : Array[Bytes]) -> Bytes {
-  let buf = @buffer.Buffer()
-  for c in chunks {
-    buf.write_bytes(c)
-  }
-  buf.to_bytes()
-}
-
-fn main {
-  let start = @bench.monotonic_clock_start()
-  let weights : FixedArray[Float] = LOAD
-  let us = @bench.monotonic_clock_end(start)
-  let mut sum = 0U
-  for w in weights {
-    sum = sum + w.reinterpret_as_uint()
-  }
-  println("n=\\{weights.length()} sum=\\{sum} load_us=\\{us}")
-}
+def quad(get, width):
+    decl = "\n".join(f"      let k{j} = k0 + {j} * 1280\n      let mut s{j} : Float = 0.0" if j else "      let mut s0 : Float = 0.0" for j in range(width))
+    body = "\n".join(f"        s{j} += {get('k', f'k{j} + i')} * v" for j in range(width))
+    tail = "\n".join(f"      out[f + {j}] = max(out[f + {j}], s{j})" for j in range(width))
+    return f"""
+  for t in 0..<508 {{
+    let base = t * 256
+    for f = 0; f < 512; f = f + {width} {{
+      let k0 = f * 1280
+{decl}
+      for i in 0..<1280 {{
+        let v = {get('h', 'base + i')}
+{body}
+      }}
+{tail}
+    }}
+  }}
 """
 
 
-def sh(cmd, cwd, limit=300):
-    r = subprocess.run(["/usr/bin/time", "-f", "TIME %es %MkB", "timeout", str(limit), *cmd],
-                       cwd=cwd, capture_output=True, text=True)
-    out = (r.stdout + r.stderr).strip().splitlines()
-    t = next((l[5:] for l in reversed(out) if l.startswith("TIME ")), "?")
-    return r.returncode, t, out
+def safe(a, i):
+    return f"{a}[{i}]"
+
+
+def unsafe(a, i):
+    return f"{a}.unsafe_get({i})"
+
+
+def axpy(get):
+    return f"""
+  let acc : FixedArray[Float] = FixedArray::make(512, 0.0)
+  for t in 0..<508 {{
+    let base = t * 256
+    acc.fill(0.0)
+    for i in 0..<1280 {{
+      let v = {get('h', 'base + i')}
+      let row = i * 512
+      for f in 0..<512 {{
+        acc.unsafe_set(f, {get('acc', 'f')} + {get('k', 'row + f')} * v)
+      }}
+    }}
+    for f in 0..<512 {{
+      out[f] = max(out[f], acc[f])
+    }}
+  }}
+"""
+
+
+VARIANTS = [("下标 4路", quad(safe, 4)), ("unsafe 4路", quad(unsafe, 4)), ("unsafe 8路", quad(unsafe, 8)),
+            ("unsafe 按输入摊开", axpy(unsafe))]
 
 
 def main():
-    onnx = urllib.request.urlopen(URL).read()
-    # 试验只要字节量和数值分布接近：取 onnx 末尾对齐到 4 字节的这么多
-    data = onnx[-784519 * 4:]
-    print(f"权重样本 {len(data)} 字节，zlib 后 {len(zlib.compress(data, 9))}", flush=True)
-    expect = sum(int.from_bytes(data[i:i + 4], "little") for i in range(0, len(data), 4)) & 0xFFFFFFFF
-    print("应有 sum =", expect)
-    for name, gen in [("base64", base64_string), ("bytes", bytes_literal), ("uint", uint_array), ("array", array_literal)]:
-        src, expr = gen(data)
-        if name == "uint":
-            load = "FixedArray::makei(words.length(), i => Float::reinterpret_from_uint(words[i]))"
-        else:
-            load = "{\n    let d = " + expr + "\n    FixedArray::makei(d.length() / 4, i => Float::reinterpret_from_uint(word(d, i * 4)))\n  }"
-        d = pathlib.Path(tempfile.mkdtemp())
-        (d / "moon.mod").write_text('name = "bench/w"\n\nversion = "0.1.0"\n')
-        (d / "moon.pkg").write_text('import {\n  "moonbitlang/core/bench",\n  "moonbitlang/core/buffer",\n'
-                                    '  "moonbitlang/core/float",\n  "moonbitlang/core/encoding/base64",\n}\n\n'
-                                    'pkgtype(kind: "executable")\n')
-        (d / "data.mbt").write_text(src)
-        (d / "main.mbt").write_text(COMMON.replace("LOAD", load))
-        print(f"\n### {name}: 源码 {len(src)} 字节，zlib 后 {len(zlib.compress(src.encode(), 9))}", flush=True)
-        for label, cmd in [("check", ["moon", "check"]),
-                           ("build native release", ["moon", "build", "--release", "--target", "native"]),
-                           ("build native debug", ["moon", "build", "--target", "native"]),
-                           ("build wasm-gc release", ["moon", "build", "--release", "--target", "wasm-gc"]),
-                           ("build js release", ["moon", "build", "--release", "--target", "js"])]:
-            code, t, out = sh(cmd, d)
-            print(f"{label}: exit {code}, {t}", flush=True)
-            if code:
-                print("\n".join(out[:30]), flush=True)
-        for f in sorted((d / "_build").rglob("w.*")):
-            if f.suffix in (".exe", ".wasm", ".js"):
-                print("产物", f.relative_to(d), f.stat().st_size)
-        for target in ("native", "wasm-gc", "js"):
-            for f in (d / "_build" / target / "release").rglob("w.*"):
-                run = {".exe": [str(f)], ".wasm": ["moonrun", str(f)], ".js": ["node", str(f)]}.get(f.suffix)
-                if run:
-                    code, t, out = sh(run, d, 60)
-                    print(f"run {target}: exit {code}, {t}, {out[:3]}", flush=True)
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "moon.mod").write_text('name = "bench/w"\n\nversion = "0.1.0"\n')
+    (d / "moon.pkg").write_text('import {\n  "moonbitlang/core/bench",\n}\n\npkgtype(kind: "executable")\n')
+    funcs = "".join(f"fn v{n}(k : FixedArray[Float], h : FixedArray[Float], out : FixedArray[Float]) -> Unit {{{body}}}\n\n"
+                    for n, (_, body) in enumerate(VARIANTS))
+    funcs += "fn max(a : Float, b : Float) -> Float {\n  if b > a { b } else { a }\n}\n\n"
+    calls = "".join(f"""  {{
+    let out : FixedArray[Float] = FixedArray::make(512, -1.0e30)
+    let start = @bench.monotonic_clock_start()
+    for _ in 0..<5 {{
+      v{n}(k, h, out)
+    }}
+    let us = @bench.monotonic_clock_end(start)
+    let mut sum : Float = 0.0
+    for x in out {{
+      sum += x
+    }}
+    println("{name}: \\{{us / 5000.0}} ms sum=\\{{sum}}")
+  }}
+""" for n, (name, _) in enumerate(VARIANTS))
+    main_fn = """fn main {
+  let k : FixedArray[Float] = FixedArray::makei(512 * 1280, i => Float::from_int(i % 1009 - 504) / 1000.0)
+  let h : FixedArray[Float] = FixedArray::makei(512 * 256, i => Float::from_int(i % 997 - 498) / 500.0)
+""" + calls + "}\n"
+    (d / "main.mbt").write_text(funcs + main_fn)
+    for target in ("native", "wasm-gc", "js"):
+        print(f"### {target}", flush=True)
+        r = subprocess.run(["timeout", "600", "moon", "run", "--release", "--target", target, "."],
+                           cwd=d, capture_output=True, text=True)
+        print(r.stdout[-3000:], r.stderr[-3000:], f"exit {r.returncode}", flush=True)
+    print(subprocess.run("cc --version | head -1; grep -ao -m1 'cc .*O[0-9g].*' _build/native/release/build/build.moon_db 2>/dev/null; "
+                         "grep -rho -m3 '^ *command = .*cc.*' _build/native 2>/dev/null | cut -c1-400",
+                         shell=True, cwd=d, capture_output=True, text=True).stdout)
 
 
 main()
