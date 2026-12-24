@@ -66,7 +66,10 @@ pub enum Extracted {
 }
 
 ///|
-/// 把文件的全部内容变成模型的输入；空文件和内容太少的文件直接给结果。
+/// 把文件内容变成模型的输入；空文件和内容太少的文件直接给结果。
+///
+/// 只看开头和结尾各 4096 字节：超过 8192 字节的文件，把这两块接起来传进来，
+/// 结果和传全部内容一样，不必整个读进内存。
 pub fn extract(content : BytesView) -> Extracted {
   if content.length() == 0 {
     return Ready(without_model(type_empty))

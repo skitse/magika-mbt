@@ -38,3 +38,20 @@ test "low confidence falls back to a generic type" {
   assert_true(p.output.label is "3gp")
   assert_true(p.overwrite_reason is NoOverwrite)
 }
+
+///|
+test "first and last block are enough for a large file" {
+  let data = Bytes::makei(20000, i => (i % 251).to_byte())
+  let ends = Bytes::makei(8192, i => {
+    if i < 4096 {
+      data[i]
+    } else {
+      data[20000 - 8192 + i]
+    }
+  })
+  guard @feature.extract(data) is NeedsModel(all) else { fail("expected ids") }
+  guard @feature.extract(ends) is NeedsModel(two) else { fail("expected ids") }
+  for i in 0..<all.length() {
+    assert_true(all[i] == two[i])
+  }
+}
