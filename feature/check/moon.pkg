@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/core/float",
   "moonbitlang/core/string",
   "skitse/magika/feature",
   "skitse/magika/feature/internal/window",
