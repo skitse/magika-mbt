@@ -8,6 +8,7 @@
 """
 import argparse
 import base64
+import io
 import pathlib
 import random
 import subprocess
@@ -15,6 +16,7 @@ import sys
 
 import numpy as np
 from magika import Magika as Official
+from magika.types.seekable import Seekable
 
 from reference import MODES, TOLERANCE, Magika, load_golden
 
@@ -67,8 +69,8 @@ class Checker:
 
     def __init__(self, model):
         self.m = model
-        # 名称和说明直接问官方包
-        self.kb = Official()._cts_infos
+        self.official = Official()  # 名称、说明和编号直接问官方包
+        self.kb = self.official._cts_infos
         self.requests, self.checks = [], []
 
     def add(self, group, request, check):
@@ -92,7 +94,9 @@ class Checker:
         self.expect(group, content_request(data), line, f"{len(data)} 字节 {data[:40]!r}")
 
     def ids(self, group, data):
-        line = "M\t" + ",".join(map(str, self.m.features(data).tolist()))
+        f = Official._extract_features_from_seekable(
+            Seekable(io.BytesIO(data)), self.m.beg, 0, self.m.end, self.m.pad, self.m.block, False)
+        line = "M\t" + ",".join(map(str, f.beg + f.end))
         self.expect(group, content_request(data), line, f"{len(data)} 字节 {data[:40]!r}")
 
     def resolve(self, group, mode, p, want, what):
@@ -174,6 +178,10 @@ def add_random(c, count, seed):
     try:
         for data in fixed + [sample(rng) for _ in range(count)]:
             want = c.m.identify(data)
+            r = c.official.identify_bytes(data).prediction  # 进不进模型、不进时报什么，对照版要和官方包一样
+            ran = want["dl"] != "undefined"
+            if ran != (str(r.dl.label) != "undefined") or not ran and str(r.output.label) != want["output"]:
+                sys.exit(f"reference.py 和官方包不一致：{len(data)} 字节 {data[:40]!r}")
             if want["dl"] == "undefined":
                 c.ready("随机内容（不进模型）", data, want)
             else:
