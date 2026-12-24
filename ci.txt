@@ -1,0 +1,10 @@
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
+Registry index cloned successfully
+Symbols updated successfully
+Finished. moon: ran 6 tasks, now up to date
+Finished. moon: ran 5 tasks, now up to date
+Finished. moon: ran 2 tasks, now up to date
+Warning: no test entry found.
+Total tests: 0, passed: 0, failed: 0.
