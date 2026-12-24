@@ -13,7 +13,7 @@ extern "C" fn read_byte() -> Int = "getchar"
 ///|
 /// 读到文件末尾返回 `None`。请求里只有 ASCII。
 fn read_line() -> String? {
-  let line = StringBuilder::new()
+  let line = StringBuilder()
   let mut c = read_byte()
   if c < 0 {
     return None
@@ -44,7 +44,7 @@ fn unhex(text : String) -> Bytes {
 
 ///|
 fn join_ids(ids : FixedArray[Int]) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   for i in 0..<ids.length() {
     if i > 0 {
       out.write_char(',')
@@ -56,7 +56,7 @@ fn join_ids(ids : FixedArray[Int]) -> String {
 
 ///|
 fn show_type(t : @feature.ContentType) -> String {
-  let extensions = StringBuilder::new()
+  let extensions = StringBuilder()
   for i in 0..<t.extensions.length() {
     if i > 0 {
       extensions.write_char(',')
