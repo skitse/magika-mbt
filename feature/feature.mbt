@@ -16,7 +16,6 @@
 ///
 /// `types_gen.mbt` 由 `tools/gen_types.py` 从官方配置生成，不要手改。
 
-
 ///|
 /// 要多大把握才相信模型。
 pub(all) enum Mode {
@@ -63,7 +62,7 @@ pub enum Extracted {
   /// 不用跑模型，结果已经定了
   Ready(Prediction)
   /// 要跑模型的编号，长度 2048
-  NeedsModel(FixedArray[Int])
+  NeedsModel(FixedArray[Int32])
 }
 
 ///|
@@ -101,14 +100,14 @@ pub fn extract(content : BytesView) -> Extracted {
 
 ///|
 fn without_model(output : ContentType) -> Prediction {
-  { dl: type_undefined, output, score: 1.0, overwrite_reason: NoOverwrite }
+  { dl: type_undefined, output, score: 1.0, overwrite_reason: NoOverwrite, }
 }
 
 ///|
 /// 把模型给出的 214 个概率变成结果。长度不对是调用方的错，直接中止。
 pub fn resolve(
   scores : ArrayView[Float],
-  mode? : Mode = HighConfidence,
+  mode~ : Mode = HighConfidence,
 ) -> Prediction {
   guard scores.length() == model_types.length() else {
     abort("resolve: scores must have one entry per model label")
@@ -144,5 +143,5 @@ pub fn resolve(
   } else {
     LowConfidence
   }
-  { dl, output, score, overwrite_reason }
+  { dl, output, score, overwrite_reason, }
 }

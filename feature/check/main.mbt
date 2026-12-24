@@ -8,7 +8,7 @@
 /// ```
 ///
 /// 内容是十六进制（空内容就是空串）；概率是每个单精度数的 32 位模式，各 8 个十六进制字符。
-extern "C" fn read_byte() -> Int = "getchar"
+extern "C" fn read_byte() -> Int32 = "getchar"
 
 ///|
 /// 读到文件末尾返回 `None`。请求里只有 ASCII。
@@ -26,7 +26,7 @@ fn read_line() -> String? {
 }
 
 ///|
-fn hex_digit(c : UInt16) -> Int {
+fn hex_digit(c : UInt16) -> Int32 {
   let c = c.to_int()
   if c >= 'a' {
     c - 'a' + 10
@@ -43,7 +43,7 @@ fn unhex(text : String) -> Bytes {
 }
 
 ///|
-fn join_ids(ids : FixedArray[Int]) -> String {
+fn join_ids(ids : FixedArray[Int32]) -> String {
   let out = StringBuilder()
   for i in 0..<ids.length() {
     if i > 0 {
@@ -118,7 +118,7 @@ fn answer(fields : Array[String]) -> String raise {
 ///|
 fn main {
   while read_line() is Some(line) {
-    let fields = [for field in line.split(" ") => field.to_owned()]
+    let fields = [ for field in line.split(" ") => field.to_owned() ]
     let reply = answer(fields) catch { e => "error\t\{e}" }
     println(reply)
   }

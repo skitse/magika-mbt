@@ -16,11 +16,11 @@ fn is_space(b : Byte) -> Bool {
 /// 只读开头和结尾各一块，和内容多长无关。尺寸做成参数，是为了能直接跑官方的样例。
 pub fn ids(
   content : BytesView,
-  beg_size~ : Int,
-  end_size~ : Int,
-  block_size~ : Int,
-  padding~ : Int,
-) -> FixedArray[Int] {
+  beg_size~ : Int32,
+  end_size~ : Int32,
+  block_size~ : Int32,
+  padding~ : Int32,
+) -> FixedArray[Int32] {
   let out = FixedArray::make(beg_size + end_size, padding)
   let length = content.length()
   let block = if length < block_size { length } else { block_size }

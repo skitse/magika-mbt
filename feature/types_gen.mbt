@@ -1,19 +1,19 @@
 // 由 tools/gen_types.py 从 magika 1.0.3 的官方配置生成，不要手改。
 
 ///|
-let beg_size : Int = 1024
+let beg_size : Int32 = 1024
 
 ///|
-let end_size : Int = 1024
+let end_size : Int32 = 1024
 
 ///|
-let block_size : Int = 4096
+let block_size : Int32 = 4096
 
 ///|
-let padding_token : Int = 256
+let padding_token : Int32 = 256
 
 ///|
-let min_file_size_for_dl : Int = 8
+let min_file_size_for_dl : Int32 = 8
 
 ///|
 let medium_confidence_threshold : Double = 0.5
