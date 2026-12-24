@@ -12,9 +12,9 @@ fn main {
     if arg.length() != width {
       continue
     }
-    let tokens = Array::makei(@nn.INPUT_LEN, i => hex(arg, i * 3) * 256 +
-      hex(arg, i * 3 + 1) * 16 +
-      hex(arg, i * 3 + 2))
+    let tokens = Array::makei(@nn.INPUT_LEN, i => {
+      hex(arg, i * 3) * 256 + hex(arg, i * 3 + 1) * 16 + hex(arg, i * 3 + 2)
+    })
     let begin = @bench.monotonic_clock_start()
     let p = model.predict(tokens)
     let us = @bench.monotonic_clock_end(begin)
@@ -28,7 +28,7 @@ fn main {
 }
 
 ///|
-fn hex(s : String, i : Int) -> Int {
+fn hex(s : String, i : Int32) -> Int32 {
   let c = s[i].to_int()
   if c <= '9' {
     c - '0'

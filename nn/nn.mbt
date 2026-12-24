@@ -6,35 +6,35 @@
 
 ///|
 /// 输入的编号个数。
-pub const INPUT_LEN : Int = 2048
+pub const INPUT_LEN : Int32 = 2048
 
 ///|
 /// 输出的类别个数。
-pub const CLASS_COUNT : Int = 214
+pub const CLASS_COUNT : Int32 = 214
 
 ///|
 /// 编号的种数：256 个字节值，加一个补位用的 256。
-const TOKENS : Int = 257
+const TOKENS : Int32 = 257
 
 ///|
 /// 查表向量的宽度。
-const EMBED : Int = 64
+const EMBED : Int32 = 64
 
 ///|
 /// 卷积沿着走的长度：2048 个向量每 4 个并成一行。
-const STEPS : Int = 512
+const STEPS : Int32 = 512
 
 ///|
 /// 每一行的通道数，等于 4 × EMBED。
-const CHANNELS : Int = 256
+const CHANNELS : Int32 = 256
 
 ///|
 /// 一个卷积核覆盖的数：宽 5 × 256 通道。
-const WINDOW : Int = 1280
+const WINDOW : Int32 = 1280
 
 ///|
 /// 卷积核个数。
-const FILTERS : Int = 512
+const FILTERS : Int32 = 512
 
 ///|
 /// 解好的权重。只读，一个进程里装一次、反复用。
@@ -85,9 +85,9 @@ fn gelu(x : Float) -> Float {
 pub fn Model::load() -> Model {
   let embed = decode(weights_embed)
   let embed_bias = decode(weights_embed_bias)
-  let table : FixedArray[Float] = FixedArray::makei(TOKENS * EMBED, i => gelu(
-    embed[i] + embed_bias[i % EMBED],
-  ))
+  let table : FixedArray[Float] = FixedArray::makei(TOKENS * EMBED, i => {
+    gelu(embed[i] + embed_bias[i % EMBED])
+  })
   {
     table,
     norm0_scale: decode(weights_norm0_scale),
@@ -106,9 +106,9 @@ pub fn Model::load() -> Model {
 /// 再乘 scale、加 bias。scale 和 bias 按取数的序号对应。
 fn normalize(
   x : FixedArray[Float],
-  start : Int,
-  stride : Int,
-  count : Int,
+  start : Int32,
+  stride : Int32,
+  count : Int32,
   scale : FixedArray[Float],
   bias : FixedArray[Float],
 ) -> Unit {
@@ -133,10 +133,7 @@ fn normalize(
 ///|
 /// 宽 5 的一维卷积，过激活函数后每个卷积核取整条上的最大值。
 /// 一次算 4 个卷积核：四条累加链互不相干，处理器能并着做。
-fn Model::convolve(
-  self : Model,
-  h : FixedArray[Float],
-) -> FixedArray[Float] {
+fn Model::convolve(self : Model, h : FixedArray[Float]) -> FixedArray[Float] {
   let k = self.conv
   let best : FixedArray[Float] = FixedArray::make(FILTERS, -1.0e30)
   for t in 0..<=(STEPS - 5) {
@@ -213,7 +210,7 @@ fn Model::classify(self : Model, x : FixedArray[Float]) -> Array[Float] {
 /// `config.min.json` 里的 `target_labels_space`。
 ///
 /// 长度或取值不对是调用方的错，直接中止。
-pub fn Model::predict(self : Model, tokens : ArrayView[Int]) -> Array[Float] {
+pub fn Model::predict(self : Model, tokens : ArrayView[Int32]) -> Array[Float] {
   guard tokens.length() == INPUT_LEN else {
     abort("predict: tokens length must be 2048")
   }
@@ -223,7 +220,12 @@ pub fn Model::predict(self : Model, tokens : ArrayView[Int]) -> Array[Float] {
     guard token >= 0 && token < TOKENS else {
       abort("predict: token out of range 0..256")
     }
-    self.table.blit_to(h, len=EMBED, src_offset=token * EMBED, dst_offset=i * EMBED)
+    self.table.blit_to(
+      h,
+      len=EMBED,
+      src_offset=token * EMBED,
+      dst_offset=i * EMBED,
+    )
   }
   for c in 0..<CHANNELS {
     normalize(h, c, CHANNELS, STEPS, self.norm0_scale, self.norm0_bias)

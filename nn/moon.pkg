@@ -3,4 +3,4 @@ import {
 }
 
 // 生成的权重文件很大，不让 moon fmt 改
-formatter(ignore: ["weights.mbt"])
+formatter(ignore: [ "weights.mbt" ])
