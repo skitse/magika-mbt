@@ -1,4 +1,4 @@
-"""试验：把 nn 包的推理分段计时，看时间花在哪。只在试验分支用。"""
+"""试验：故意弄坏权重或算式，看 nn 包的检查报不报错。只在试验分支用。"""
 import pathlib
 import shutil
 import subprocess
@@ -6,109 +6,57 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-MAIN = """
-fn clock(name : String, rounds : Int32, f : () -> Unit) -> Unit {
-  let start = @bench.monotonic_clock_start()
-  for _ in 0..<rounds {
-    f()
-  }
-  println("\\{name}: \\{@bench.monotonic_clock_end(start) / Float::from_int(rounds).to_double() / 1000.0} ms")
-}
 
-fn main {
-  let m = Model::load()
-  for kind in 0..<2 {
-    println(if kind == 0 { "-- 编号递增" } else { "-- 文本样子" })
-    let tokens = Array::makei(INPUT_LEN, i => if kind == 0 { i % 257 } else { 97 + i * i % 26 })
-    let h : FixedArray[Float] = FixedArray::make(STEPS * CHANNELS, 0.0)
-    clock("查表", 20, () => for i in 0..<INPUT_LEN {
-      m.table.blit_to(h, len=EMBED, src_offset=tokens[i] * EMBED, dst_offset=i * EMBED)
-    })
-    for c in 0..<CHANNELS {
-      normalize(h, c, CHANNELS, STEPS, m.norm0_scale, m.norm0_bias)
-    }
-    let mut pooled = m.convolve(h)
-    clock("卷积", 5, () => pooled = m.convolve(h))
-    clock("不过激活、带下标检查", 5, () => ignore(conv_plain(m.conv, m.conv_bias, h)))
-    clock("不过激活、无检查", 5, () => ignore(conv_nogelu_unsafe(m.conv, m.conv_bias, h)))
-    clock("过激活、无检查", 5, () => ignore(conv_gelu_unsafe(m.conv, m.conv_bias, h)))
-    clock("gelu 26 万次", 5, () => {
-      let mut x : Float = -3.0
-      let mut sum : Float = 0.0
-      for _ in 0..<260096 {
-        sum += gelu(x)
-        x += 0.000023
-      }
-      if sum == 12345.0 {
-        println("")
-      }
-    })
-    clock("输出层", 20, () => ignore(m.classify(pooled)))
-    clock("整个 predict", 5, () => ignore(m.predict(tokens)))
-  }
-}
-"""
+def flip_sign(src, tensor, index):
+    """把某个张量第 index 个数（在第一块里）的符号位翻过来。"""
+    at = src.index('b"', src.index(f"let weights_{tensor} ")) + 2 + (index * 4 + 3) * 4
+    assert src[at:at + 2] == "\\x"
+    return src[:at + 2] + f"{int(src[at + 2:at + 4], 16) ^ 0x80:02x}" + src[at + 4:]
 
 
-VARIANT = """
-fn NAME(k : FixedArray[Float], bias : FixedArray[Float], h : FixedArray[Float]) -> FixedArray[Float] {
-  let best : FixedArray[Float] = FixedArray::make(512, -1.0e30)
-  for t in 0..<=507 {
-    let base = t * 256
-    for f = 0; f < 512; f = f + 4 {
-      let k0 = f * 1280
-      let k1 = k0 + 1280
-      let k2 = k1 + 1280
-      let k3 = k2 + 1280
-      let mut s0 : Float = 0.0
-      let mut s1 : Float = 0.0
-      let mut s2 : Float = 0.0
-      let mut s3 : Float = 0.0
-      for i in 0..<1280 {
-        let v = GET(h, base + i)
-        s0 += GET(k, k0 + i) * v
-        s1 += GET(k, k1 + i) * v
-        s2 += GET(k, k2 + i) * v
-        s3 += GET(k, k3 + i) * v
-      }
-      let a0 = ACT(s0 + bias[f])
-      let a1 = ACT(s1 + bias[f + 1])
-      let a2 = ACT(s2 + bias[f + 2])
-      let a3 = ACT(s3 + bias[f + 3])
-      if a0 > best[f] { best[f] = a0 }
-      if a1 > best[f + 1] { best[f + 1] = a1 }
-      if a2 > best[f + 2] { best[f + 2] = a2 }
-      if a3 > best[f + 3] { best[f + 3] = a3 }
-    }
-  }
-  best
-}
-"""
+def replace(old, new):
+    def apply(src):
+        assert src.count(old) == 1, old
+        return src.replace(old, new)
+    return apply
 
 
-def variants():
-    import re
-    out = []
-    for name, safe, act in [("conv_plain", True, ""), ("conv_nogelu_unsafe", False, ""), ("conv_gelu_unsafe", False, "gelu")]:
-        body = VARIANT.replace("NAME", name).replace("ACT", act)
-        body = re.sub(r"GET\((\w), ([^)]*)\)", r"\1[\2]" if safe else r"\1.unsafe_get(\2)", body)
-        out.append(body)
-    return "".join(out)
+MUTATIONS = [
+    ("权重：第二个归一化的 1 个缩放值变号", "weights.mbt", lambda s: flip_sign(s, "norm1_scale", 0)),
+    ("权重：655360 个卷积权重里 1 个变号", "weights.mbt", lambda s: flip_sign(s, "conv", 0)),
+    ("算式：GELU 常数 0.044715 改成 0.0447", "nn.mbt", replace("0.044715", "0.0447")),
+    ("算式：归一化防除零常数 1e-6 改成 1e-5", "nn.mbt", replace("1.0e-6", "1.0e-5")),
+    ("算式：卷积少走最后一个位置", "nn.mbt", replace("(STEPS - 5)", "(STEPS - 6)")),
+]
+
+
+def sh(cmd, cwd):
+    return subprocess.run(cmd, cwd=cwd, shell=True, capture_output=True, text=True, timeout=600)
 
 
 def main():
-    d = pathlib.Path(tempfile.mkdtemp())
-    (d / "moon.mod").write_text('name = "bench/w"\n\nversion = "0.1.0"\n')
-    (d / "moon.pkg").write_text('import {\n  "moonbitlang/core/bench",\n  "moonbitlang/core/math",\n}\n\npkgtype(kind: "executable")\n')
-    for f in ("nn.mbt", "weights.mbt"):
-        shutil.copy(ROOT / "nn" / f, d / f)
-    (d / "main.mbt").write_text(MAIN + variants())
-    print(subprocess.run("lscpu | grep 'Model name'", shell=True, capture_output=True, text=True).stdout)
-    for target in ("native", "wasm-gc"):
-        print(f"### {target}", flush=True)
-        r = subprocess.run(["timeout", "600", "moon", "run", "--release", "--target", target, "."],
-                           cwd=d, capture_output=True, text=True)
-        print(r.stdout[-3000:], r.stderr[-3000:], f"exit {r.returncode}", flush=True)
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    base = "https://raw.githubusercontent.com/google/magika/python-v1.0.3/assets"
+    (tmp / "model").mkdir()
+    for f in ("models/standard_v3_3/model.onnx", "models/standard_v3_3/config.min.json", "content_types_kb.min.json"):
+        sh(f"curl -fsSL -o {tmp}/model/{f.split('/')[-1]} {base}/{f}", tmp).check_returncode()
+    sh(f"git clone -q --depth 1 --filter=blob:none --sparse --branch python-v1.0.3 https://github.com/google/magika repo && "
+       "git -C repo sparse-checkout set tests_data/basic tests_data/mitra && "
+       "python3 -m venv venv && venv/bin/pip install -q numpy onnx onnxruntime", tmp).check_returncode()
+    for name, file, change in MUTATIONS:
+        work = tmp / "work"
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("_build", ".git"))
+        path = work / "nn" / file
+        path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
+        print(f"\n### {name}", flush=True)
+        if file == "weights.mbt":
+            sh(f"{tmp}/venv/bin/python tools/nn_gen.py {tmp}/model {tmp}/weights.mbt", work).check_returncode()
+            print("和重新生成的权重文件比：cmp 退出码", sh(f"cmp {tmp}/weights.mbt nn/weights.mbt", work).returncode)
+        sh("moon build --release --target native nn/eval", work).check_returncode()
+        r = sh(f"{tmp}/venv/bin/python tools/nn_check.py --model {tmp}/model --repo {tmp}/repo", work)
+        print("\n".join(r.stdout.strip().splitlines()[-3:]))
+        print("nn_check 退出码", r.returncode, flush=True)
 
 
 main()
