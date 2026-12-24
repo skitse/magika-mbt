@@ -52,6 +52,9 @@ GitHub Actions 的 `ubuntu-latest`（4 核，虚拟机），release 构建，单
 | native | — | 125 ms | AMD EPYC 9V45 |
 | wasm-gc | 9 ms | 135 ms | AMD EPYC 7763 |
 | js | 320 ms | 500 ms | AMD EPYC 7763 |
+| native | 7 ms | 178 ms（最慢 219 ms） | Intel Xeon Platinum 8573C |
+
+打包后的整个模块（`moon package`）约 4.3 MB。mooncakes.io 的包大小上限没查到。检查里会把这个包解开，在一个没有模型文件的独立工程里编译运行一次。
 
 时间几乎都花在卷积上（约 3.3 亿次乘加）。还没用 SIMD：`moonbitlang/core/simd` 目前标着实验性。调试构建没有量过。
 
