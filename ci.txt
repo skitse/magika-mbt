@@ -1,0 +1,54 @@
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
+Registry index cloned successfully
+Symbols updated successfully
+Finished. moon: ran 9 tasks, now up to date
+Finished. moon: ran 9 tasks, now up to date
+Finished. moon: ran 32 tasks, now up to date
+Artifacts:
+  skitse/magika/nn/eval  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/nn/eval/eval.exe
+Total tests: 2, passed: 2, failed: 0.
+== tools/ci.d/nn.sh
+Note: switching to '9f225aa480e675af44343b9160f077073ed1b752'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+写好 /tmp/tmp.02mwkXlNH9/weights.mbt：12553697 字节
+机器：AMD EPYC 7763 64-Core Processor，4 核，15 GB 内存
+Finished. moon: no work to do
+Artifacts:
+  skitse/magika/nn/eval  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/nn/eval/eval.exe
+[0;93m2026-12-24 17:37:45.136104298 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+和官方 ONNX不一致 少数几种字符 7：类别 149 / 149，最大概率差 0.0001
+native：和对照版比 253 条，不一致 0 条，最大概率差 1.1e-05（少数几种字符 6）
+native：和官方 ONNX比 253 条，不一致 1 条，最大概率差 0.0001（少数几种字符 7）
+native：装载中位数 10.3 ms（16 次），单条推理中位数 164.9 ms，最慢 202.0 ms
+[0;93m2026-12-24 17:38:39.067082578 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+wasm-gc：和对照版比 26 条，不一致 0 条，最大概率差 2.7e-06（少数几种字符 24）
+wasm-gc：和官方 ONNX比 26 条，不一致 0 条，最大概率差 3e-06（tests_data/basic/json/doc.json）
+wasm-gc：装载中位数 7.5 ms（2 次），单条推理中位数 123.7 ms，最慢 410.1 ms
+[0;93m2026-12-24 17:38:45.031314788 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+js：和对照版比 9 条，不一致 0 条，最大概率差 3.6e-06（少数几种字符 1）
+js：和官方 ONNX比 9 条，不一致 0 条，最大概率差 5.8e-06（少数几种字符 1）
+js：装载中位数 46.9 ms（1 次），单条推理中位数 473.7 ms，最慢 504.7 ms
+Running moon check ...
+Finished. moon: ran 6 tasks, now up to date
+Check passed
+Package to /home/runner/work/magika-mbt/magika-mbt/_build/publish/skitse-magika-0.1.0.zip
+打包后 4302502 字节
+Created moon.work
+consumer ok 214
