@@ -1,0 +1,35 @@
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
+Registry index cloned successfully
+Symbols updated successfully
+Finished. moon: ran 18 tasks, now up to date
+Finished. moon: ran 17 tasks, now up to date
+Finished. moon: ran 42 tasks, now up to date
+Artifacts:
+  skitse/magika/feature/check  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/feature/check/check.exe
+  skitse/magika/nn/eval        native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/nn/eval/eval.exe
+  skitse/magika/smoke          native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/smoke/smoke.exe
+Total tests: 7, passed: 7, failed: 0.
+== tools/ci.d/bench_embed.sh
+Note: switching to '9f225aa480e675af44343b9160f077073ed1b752'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Finished. moon: no work to do
+Artifacts:
+  skitse/magika/smoke  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/smoke/smoke.exe
+按内容的标准答案：比了 141 条，跳过 0 条，不一致 0 条，最大分数差 2.1e-05
