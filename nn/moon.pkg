@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/core/float",
   "moonbitlang/core/math",
 }
 
