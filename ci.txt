@@ -1,0 +1,32 @@
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
+Registry index cloned successfully
+Symbols updated successfully
+Finished. moon: ran 12 tasks, now up to date
+Finished. moon: ran 11 tasks, now up to date
+Finished. moon: ran 33 tasks, now up to date
+Artifacts:
+  skitse/magika/feature/check  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/feature/check/check.exe
+Total tests: 5, passed: 5, failed: 0.
+== tools/ci.d/feature.sh
+Finished. moon: ran 1 task, now up to date
+[0;93m2026-12-24 17:05:02.944644860 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+官方取特征样例：9261 条，不一致 0 条
+官方标准答案（不进模型）：15 条，不一致 0 条
+官方标准答案（编号）：333 条，不一致 0 条
+官方标准答案（进模型）：333 条，不一致 0 条
+随机内容（不进模型）：1413 条，不一致 0 条
+随机内容（编号）：1633 条，不一致 0 条
+阈值两侧：1926 条，不一致 0 条
+并列最大：200 条，不一致 0 条
+[0;93m2026-12-24 17:05:21.508750510 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+去掉单类阈值：查出来了，不一致 {'官方标准答案（进模型）': 2, '阈值两侧': 23}
+去掉类别改写：查出来了，不一致 {'官方标准答案（进模型）': 11, '阈值两侧': 14}
+阈值改成大于：查出来了，不一致 {'阈值两侧': 415}
+阈值按单精度比：查出来了，不一致 {'阈值两侧': 11}
+跳过空白后的长度判断：查出来了，不一致 {'随机内容（不进模型）': 831}
+UTF-8 只看前 1024 字节：查出来了，不一致 {'随机内容（不进模型）': 47}
+不去开头空白：查出来了，不一致 {'官方取特征样例': 8840, '官方标准答案（编号）': 3, '随机内容（不进模型）': 831, '随机内容（编号）': 828}
+垂直制表符不算空白：查出来了，不一致 {'官方取特征样例': 9177, '随机内容（不进模型）': 174, '随机内容（编号）': 281}
+结尾从整个内容里找：查出来了，不一致 {'官方取特征样例': 3779, '随机内容（编号）': 247}
