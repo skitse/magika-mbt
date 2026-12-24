@@ -18,7 +18,7 @@ fn main {
     let begin = @bench.monotonic_clock_start()
     let p = model.predict(tokens)
     let us = @bench.monotonic_clock_end(begin)
-    let line = StringBuilder::new()
+    let line = StringBuilder()
     line.write_string("R \{us}")
     for v in p {
       line.write_string(" \{v.reinterpret_as_uint()}")
