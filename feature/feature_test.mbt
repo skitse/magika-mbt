@@ -57,7 +57,7 @@ test "first and last block are enough for a large file" {
 }
 
 ///|
-fn view_length(tokens : ArrayView[Int]) -> Int {
+fn view_length(tokens : ArrayView[Int32]) -> Int32 {
   tokens.length()
 }
 
