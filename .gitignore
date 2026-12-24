@@ -4,3 +4,6 @@ _build/
 .mooncakes/
 __pycache__/
 .DS_Store
+_build/
+target/
+.mooncakes/

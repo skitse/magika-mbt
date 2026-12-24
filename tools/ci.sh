@@ -5,14 +5,15 @@ cd "$(dirname "$0")/.."
 
 moon version --all
 
-if [ ! -f moon.mod.json ] && [ ! -f moon.mod ]; then
-  # 还没有 MoonBit 代码时，打印官方模板，写第一版时照着它的格式
-  tmp=$(mktemp -d)
-  (cd "$tmp" && moon new probe && cd probe && find . -type f -not -path './.git/*' -print -exec sed 's/^/    /' {} \; && moon check && moon test)
-  exit 0
-fi
-
 moon update
 moon check --deny-warn
+moon fmt && git diff --exit-code
 moon build --release
 moon test --release
+
+# 各部分自己的检查，一个文件一件事，互不依赖
+for f in tools/ci.d/*.sh; do
+  [ -e "$f" ] || continue
+  echo "== $f"
+  bash "$f"
+done
