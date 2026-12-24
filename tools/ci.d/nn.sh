@@ -25,3 +25,22 @@ moon build --release --target native nn/eval
 "$py" tools/nn_check.py --model "$tmp/model" --repo "$tmp/repo" --target native
 "$py" tools/nn_check.py --model "$tmp/model" --repo "$tmp/repo" --target wasm-gc --limit 24
 "$py" tools/nn_check.py --model "$tmp/model" --repo "$tmp/repo" --target js --limit 8
+
+# 打包后在一个没有模型文件的独立工程里用一次
+rm -rf _build/publish
+moon package >/dev/null
+zip=$(find _build/publish -name '*.zip' | head -1)
+echo "打包后 $(stat -c %s "$zip") 字节"
+mkdir -p "$tmp/ws/app"
+unzip -q "$zip" -d "$tmp/ws/magika"
+printf 'name = "consumer/app"\n\nversion = "0.1.0"\n\nimport {\n  "skitse/magika@0.1.0",\n}\n' > "$tmp/ws/app/moon.mod"
+printf 'import {\n  "skitse/magika/nn",\n}\n\npkgtype(kind: "executable")\n' > "$tmp/ws/app/moon.pkg"
+cat > "$tmp/ws/app/main.mbt" <<'MBT'
+///|
+fn main {
+  let model = @nn.Model::load()
+  let probabilities = model.predict(Array::make(@nn.INPUT_LEN, 256))
+  println("consumer ok \{probabilities.length()}")
+}
+MBT
+(cd "$tmp/ws" && moon work init magika app && moon run --release --target native app)
