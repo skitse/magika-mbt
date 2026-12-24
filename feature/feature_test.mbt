@@ -55,3 +55,17 @@ test "first and last block are enough for a large file" {
     assert_true(all[i] == two[i])
   }
 }
+
+///|
+fn view_length(tokens : ArrayView[Int]) -> Int {
+  tokens.length()
+}
+
+///|
+/// 模型那边收 `ArrayView[Int]`，编号要能不经转换直接传过去。
+test "ids can be passed as a view" {
+  guard @feature.extract(b"abcdefgh") is NeedsModel(ids) else {
+    fail("expected ids")
+  }
+  assert_true(view_length(ids) == 2048)
+}
