@@ -29,11 +29,71 @@ fn main {
     }
     let mut pooled = m.convolve(h)
     clock("卷积", 5, () => pooled = m.convolve(h))
+    clock("不过激活、带下标检查", 5, () => ignore(conv_plain(m.conv, m.conv_bias, h)))
+    clock("不过激活、无检查", 5, () => ignore(conv_nogelu_unsafe(m.conv, m.conv_bias, h)))
+    clock("过激活、无检查", 5, () => ignore(conv_gelu_unsafe(m.conv, m.conv_bias, h)))
+    clock("gelu 26 万次", 5, () => {
+      let mut x : Float = -3.0
+      let mut sum : Float = 0.0
+      for _ in 0..<260096 {
+        sum += gelu(x)
+        x += 0.000023
+      }
+      if sum == 12345.0 {
+        println("")
+      }
+    })
     clock("输出层", 20, () => ignore(m.classify(pooled)))
     clock("整个 predict", 5, () => ignore(m.predict(tokens)))
   }
 }
 """
+
+
+VARIANT = """
+fn NAME(k : FixedArray[Float], bias : FixedArray[Float], h : FixedArray[Float]) -> FixedArray[Float] {
+  let best : FixedArray[Float] = FixedArray::make(512, -1.0e30)
+  for t in 0..<=507 {
+    let base = t * 256
+    for f = 0; f < 512; f = f + 4 {
+      let k0 = f * 1280
+      let k1 = k0 + 1280
+      let k2 = k1 + 1280
+      let k3 = k2 + 1280
+      let mut s0 : Float = 0.0
+      let mut s1 : Float = 0.0
+      let mut s2 : Float = 0.0
+      let mut s3 : Float = 0.0
+      for i in 0..<1280 {
+        let v = GET(h, base + i)
+        s0 += GET(k, k0 + i) * v
+        s1 += GET(k, k1 + i) * v
+        s2 += GET(k, k2 + i) * v
+        s3 += GET(k, k3 + i) * v
+      }
+      let a0 = ACT(s0 + bias[f])
+      let a1 = ACT(s1 + bias[f + 1])
+      let a2 = ACT(s2 + bias[f + 2])
+      let a3 = ACT(s3 + bias[f + 3])
+      if a0 > best[f] { best[f] = a0 }
+      if a1 > best[f + 1] { best[f + 1] = a1 }
+      if a2 > best[f + 2] { best[f + 2] = a2 }
+      if a3 > best[f + 3] { best[f + 3] = a3 }
+    }
+  }
+  best
+}
+"""
+
+
+def variants():
+    import re
+    out = []
+    for name, safe, act in [("conv_plain", True, ""), ("conv_nogelu_unsafe", False, ""), ("conv_gelu_unsafe", False, "gelu")]:
+        body = VARIANT.replace("NAME", name).replace("ACT", act)
+        body = re.sub(r"GET\((\w), ([^)]*)\)", r"\1[\2]" if safe else r"\1.unsafe_get(\2)", body)
+        out.append(body)
+    return "".join(out)
 
 
 def main():
@@ -42,7 +102,8 @@ def main():
     (d / "moon.pkg").write_text('import {\n  "moonbitlang/core/bench",\n  "moonbitlang/core/math",\n}\n\npkgtype(kind: "executable")\n')
     for f in ("nn.mbt", "weights.mbt"):
         shutil.copy(ROOT / "nn" / f, d / f)
-    (d / "main.mbt").write_text(MAIN)
+    (d / "main.mbt").write_text(MAIN + variants())
+    print(subprocess.run("lscpu | grep 'Model name'", shell=True, capture_output=True, text=True).stdout)
     for target in ("native", "wasm-gc"):
         print(f"### {target}", flush=True)
         r = subprocess.run(["timeout", "600", "moon", "run", "--release", "--target", target, "."],
