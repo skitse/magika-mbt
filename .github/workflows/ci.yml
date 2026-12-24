@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches-ignore: ["ci-log/**"]
+
+# 只在本仓库推送时跑，外部 PR 拿不到写权限
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  moonbit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: 检查、构建、测试
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/log"
+          set -o pipefail
+          bash tools/ci.sh 2>&1 | tee "$RUNNER_TEMP/log/ci.txt"
+
+      # 日志放到 ci-log/<分支名>，只留最新一次，不用登录就能读
+      - name: 存日志
+        if: always()
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          cd "$RUNNER_TEMP/log" || exit 0
+          { echo "commit: $GITHUB_SHA"; echo "result: ${{ job.status }}"; } > status.txt
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "ci log for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/ci-log/$BRANCH"
