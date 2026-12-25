@@ -19,7 +19,7 @@ async fn read_block(file : @fs.File, position : Int64, len : Int) -> Bytes {
     }
     done += n
   }
-  Bytes::from_array(Array::makei(done, i => buf[i]))
+  Bytes::makei(done, i => buf[i])
 }
 
 ///|
@@ -31,9 +31,9 @@ async fn read_ends(path : String) -> Bytes {
   if size <= (2 * BLOCK).to_int64() {
     read_block(file, 0, size.to_int())
   } else {
-    let out = @buffer.new()
-    out.write_bytes(read_block(file, 0, BLOCK))
-    out.write_bytes(read_block(file, size - BLOCK.to_int64(), BLOCK))
+    let out = Buffer()
+    out.write_bytesview(read_block(file, 0, BLOCK))
+    out.write_bytesview(read_block(file, size - BLOCK.to_int64(), BLOCK))
     out.to_bytes()
   }
 }
@@ -41,14 +41,14 @@ async fn read_ends(path : String) -> Bytes {
 ///|
 /// 标准输入长度未知：边读边丢掉中间，内存不随输入变大。
 async fn read_stdin_ends() -> Bytes {
-  let mut kept = @buffer.new()
+  let mut kept = Buffer()
   while @stdio.stdin.read_some(max_len=65536) is Some(chunk) {
-    kept.write_bytes(chunk)
+    kept.write_bytesview(chunk)
     if kept.length() > 2 * BLOCK {
       let all = kept.to_bytes()
-      kept = @buffer.new()
-      kept.write_bytes(all[:BLOCK].to_owned())
-      kept.write_bytes(all[all.length() - BLOCK:].to_owned())
+      kept = Buffer()
+      kept.write_bytesview(all[:BLOCK].to_owned())
+      kept.write_bytesview(all[all.length() - BLOCK:].to_owned())
     }
   }
   kept.to_bytes()

@@ -161,6 +161,9 @@ fn join(dir : String, name : String) -> String {
 }
 
 ///|
+/// 出错的话术要和官方一样带上系统的说明，取它的函数在 async 库里标着内部用；
+/// 依赖版本固定在 moon.mod 里。
+#warnings("-alert_internal")
 fn failure(error : Error) -> @report.Outcome {
   match error {
     @os_error.OSError(errno, ..) as os => {
@@ -257,7 +260,7 @@ async fn usage_error(message : String) -> Unit {
 ///|
 async fn main {
   let argv = @env.args()
-  let argv = if argv.is_empty() { [] } else { argv[1:].to_array() }
+  let argv = if argv.is_empty() { [] } else { argv[1:].to_owned() }
   let matches = match @argparse.parse_outcome(command(), argv~) {
     Parsed(matches) => matches
     Help(text) => {
