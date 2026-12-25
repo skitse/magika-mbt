@@ -1,10 +1,10 @@
 ///|
 /// 模型只看开头和结尾各一块，两块加起来是最多要读的字节数。
-const BLOCK : Int = 4096
+const BLOCK : Int32 = 4096
 
 ///|
 /// 从 `position` 起读满 `len` 字节；文件中途变短就少给。
-async fn read_block(file : @fs.File, position : Int64, len : Int) -> Bytes {
+async fn read_block(file : @fs.File, position : Int64, len : Int32) -> Bytes {
   let buf : FixedArray[Byte] = FixedArray::make(len, 0)
   let mut done = 0
   while done < len {

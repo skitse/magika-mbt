@@ -30,7 +30,7 @@ fn score_of(outcome : Outcome) -> Float {
 
 ///|
 /// 保留 `digits` 位小数，一半时取偶。单精度数乘 100 或 1000 在双精度里没有舍入误差。
-fn fixed(value : Float, digits : Int) -> String {
+fn fixed(value : Float, digits : Int32) -> String {
   let mut scale = 1
   for _ in 0..<digits {
     scale *= 10
@@ -164,7 +164,7 @@ pub fn json(
   path : String,
   outcome : Outcome,
   undefined~ : @feature.ContentType,
-  indent~ : Int,
+  indent~ : Int32,
 ) -> String {
   let result = match outcome {
     Failed(status~, ..) => Json::object({ "status": Json::string(status) })

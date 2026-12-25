@@ -21,7 +21,7 @@
 /// 在命令行工具 `cmd/magika` 里，不在这个包里。
 pub fn identify(
   content : BytesView,
-  mode? : @feature.Mode = HighConfidence,
+  mode~ : @feature.Mode = HighConfidence,
 ) -> @feature.Prediction {
   match @feature.extract(content) {
     Ready(prediction) => prediction

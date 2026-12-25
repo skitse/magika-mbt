@@ -1,5 +1,5 @@
 ///|
-extern "C" fn isatty(fd : Int) -> Int = "isatty"
+extern "C" fn isatty(fd : Int32) -> Int32 = "isatty"
 
 ///|
 const VERSION : String = "magika-mbt 0.1.0 standard_v3_3"
@@ -22,9 +22,11 @@ fn command() -> @argparse.Command {
         "no-dereference",
         about="Identifies symbolic links as is instead of following them",
       ),
-      FlagArg("colors", about="Prints with colors regardless of terminal support", conflicts_with=[
-        "no-colors",
-      ]),
+      FlagArg(
+        "colors",
+        about="Prints with colors regardless of terminal support",
+        conflicts_with=["no-colors"],
+      ),
       FlagArg(
         "no-colors",
         about="Prints without colors regardless of terminal support",
@@ -134,15 +136,12 @@ fn flags_of(matches : @argparse.Matches, mode : @lib.Mode) -> Flags {
 
 ///|
 /// 按 UTF-8 字节顺序比（等于按码点比）；`String` 自带的比较先看长度。
-fn by_name(a : String, b : String) -> Int {
+fn by_name(a : String, b : String) -> Int32 {
   let left = a.iter()
   let right = b.iter()
   while true {
     match (left.next(), right.next()) {
-      (Some(x), Some(y)) =>
-        if x != y {
-          return x.to_int() - y.to_int()
-        }
+      (Some(x), Some(y)) => if x != y { return x.to_int() - y.to_int() }
       (Some(_), None) => return 1
       (None, Some(_)) => return -1
       (None, None) => break
