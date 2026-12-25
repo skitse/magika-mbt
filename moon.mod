@@ -8,6 +8,10 @@ repository = "https://github.com/skitse/magika-mbt"
 
 license = "Apache-2.0"
 
+import {
+  "moonbitlang/async@0.22.11",
+}
+
 keywords = [ "file-type", "magika", "detection" ]
 
 preferred_target = "native"

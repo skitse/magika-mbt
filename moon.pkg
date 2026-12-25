@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/lazy",
+  "skitse/magika/feature",
+  "skitse/magika/nn",
+}
+
+import {
+  "moonbitlang/core/encoding/utf8",
+} for "test"

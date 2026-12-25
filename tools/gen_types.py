@@ -11,6 +11,8 @@ import pathlib
 OUT = pathlib.Path(__file__).resolve().parent.parent / "feature" / "types_gen.mbt"
 # 模型输出之外，规则自己会用到的类型
 SPECIAL = ("empty", "txt", "unknown", "undefined")
+# 不看内容就能定的类型，按路径识别的调用方用
+INODE = ("directory", "symlink")
 
 
 def text(value):
@@ -49,6 +51,8 @@ def generate(config, kb):
     out.append(f"///|\nlet medium_confidence_threshold : Double = {config['medium_confidence_threshold']}\n")
     for label in SPECIAL:
         out.append(f"///|\nlet type_{label} : ContentType = {record(label, kb[label], '')}\n")
+    for label in INODE:
+        out.append(f"///|\npub let {label}_type : ContentType = {record(label, kb[label], '')}\n")
     entries = "".join(f"  {record(label, kb[label], '  ')},\n" for label in config["target_labels_space"])
     out.append(f"///|\n/// 下标就是模型输出的下标。\nlet model_types : ReadOnlyArray[ContentType] = [\n{entries}]\n")
     arms = "".join(f"    {text(k)} => {v}\n" for k, v in config["thresholds"].items())

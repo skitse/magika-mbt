@@ -59,6 +59,26 @@ let type_undefined : ContentType = {
 }
 
 ///|
+pub let directory_type : ContentType = {
+  label: "directory",
+  mime_type: "inode/directory",
+  group: "inode",
+  description: "A directory",
+  extensions: [],
+  is_text: false,
+}
+
+///|
+pub let symlink_type : ContentType = {
+  label: "symlink",
+  mime_type: "inode/symlink",
+  group: "inode",
+  description: "Symbolic link",
+  extensions: [],
+  is_text: false,
+}
+
+///|
 /// 下标就是模型输出的下标。
 let model_types : ReadOnlyArray[ContentType] = [
   {
