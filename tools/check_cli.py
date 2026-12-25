@@ -216,7 +216,10 @@ def behaviour(run, report=print):
         a = run.call(run.cli, args, cwd, stdin, env)
         b = run.call(run.official, args, cwd, stdin, env)
         if a[0] != b[0] or (not only_code and a[1] != b[1]):
-            bad.append(f"{args[:8]} {env or ''}：官方 {b[0]} {b[1][:400]!r}，这里 {a[0]} {a[1][:400]!r} {a[2][-300:]!r}")
+            # 从第一处不同的地方往后打印
+            at = len(os.path.commonprefix([a[1], b[1]]))
+            near = slice(max(at - 80, 0), at + 160)
+            bad.append(f"{args[:8]} {env or ''}：官方 {b[0]} {b[1][near]!r}，这里 {a[0]} {a[1][near]!r} {a[2][-300:]!r}")
 
     with tempfile.TemporaryDirectory() as tmp:
         paths = build_tree(tmp)
