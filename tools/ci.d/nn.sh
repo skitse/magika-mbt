@@ -34,13 +34,14 @@ echo "打包后 $(stat -c %s "$zip") 字节"
 mkdir -p "$tmp/ws/app"
 unzip -q "$zip" -d "$tmp/ws/magika"
 printf 'name = "consumer/app"\n\nversion = "0.1.0"\n\nimport {\n  "skitse/magika@0.1.0",\n}\n' > "$tmp/ws/app/moon.mod"
-printf 'import {\n  "skitse/magika/nn",\n}\n\npkgtype(kind: "executable")\n' > "$tmp/ws/app/moon.pkg"
+printf 'import {\n  "skitse/magika",\n  "skitse/magika/nn",\n}\n\npkgtype(kind: "executable")\n' > "$tmp/ws/app/moon.pkg"
 cat > "$tmp/ws/app/main.mbt" <<'MBT'
 ///|
 fn main {
   let model = @nn.Model::load()
   let probabilities = model.predict(Array::make(@nn.INPUT_LEN, 256))
-  println("consumer ok \{probabilities.length()}")
+  let result = @magika.identify(b"#!/bin/sh\necho hi\n")
+  println("consumer ok \{probabilities.length()} \{result.output.label}")
 }
 MBT
 (cd "$tmp/ws" && moon work init magika app && moon run --release --target native app)

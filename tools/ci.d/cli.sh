@@ -17,9 +17,16 @@ cli="$work/bin/magika"
 echo "程序大小 $(stat -c %s "$cli") 字节"
 TIMEFORMAT='识别一个小文件（含启动、装权重）%3R s'
 time "$cli" tools/ci.sh
+TIMEFORMAT='官方命令行识别同一个文件 %3R s'
+time "$work/venv/bin/magika" tools/ci.sh
 TIMEFORMAT='只启动、不跑模型 %3R s'
 time "$cli" /dev/null
 
+echo "README 里引用的输出："
+"$cli" -s README.md LICENSE moon.mod tools/reference.py magika.mbt .github/workflows/ci.yml nn
+"$cli" -r -l feature/internal
+printf '#!/bin/sh\necho hi\n' | "$cli" -
+"$cli" --jsonl tools/ci.sh
 echo "示例："
 moon run --release --target native examples/identify
 

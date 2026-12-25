@@ -226,13 +226,15 @@ def big_content():
     return head, tail
 
 
-def behaviour(run, report=print):
+def behaviour(run, report=print, stop_early=False):
     bad = []
     count = 0
     rounded = 0
 
     def same(args, cwd, stdin=b"", env=None, only_code=False):
         nonlocal count, rounded
+        if stop_early and bad:
+            return
         count += 1
         a = run.call(run.cli, args, cwd, stdin, env)
         b = run.call(run.official, args, cwd, stdin, env)
@@ -348,7 +350,7 @@ def check_breaks(run):
              if os.path.isfile(p) and os.path.getsize(p) > 8192]
     groups = {
         "golden": lambda: golden(run, report=lambda _: None, stop_early=True),
-        "behaviour": lambda: behaviour(run, report=lambda _: None),
+        "behaviour": lambda: behaviour(run, report=lambda _: None, stop_early=True),
         "large": lambda: real(run, large, report=lambda _: None, api=False),
     }
     missed = 0
@@ -364,7 +366,7 @@ def check_breaks(run):
         finally:
             file.write_text(source, encoding="utf-8")
         missed += not found
-        print(f"{name}：" + (f"查出来了（{group}，{found} 处）" if found else "没查出来"), flush=True)
+        print(f"{name}：" + (f"查出来了（{group}）" if found else "没查出来"), flush=True)
     build()
     return missed
 
