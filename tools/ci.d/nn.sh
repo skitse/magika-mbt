@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 base=https://raw.githubusercontent.com/google/magika/python-v1.0.3/assets
 mkdir "$tmp/model"
 for f in models/standard_v3_3/model.onnx models/standard_v3_3/config.min.json content_types_kb.min.json; do
-  curl -fsSL -o "$tmp/model/$(basename "$f")" "$base/$f"
+  curl -fsSL --retry 5 --retry-all-errors -o "$tmp/model/$(basename "$f")" "$base/$f"
 done
 git clone -q --depth 1 --filter=blob:none --sparse --branch python-v1.0.3 https://github.com/google/magika "$tmp/repo"
 git -C "$tmp/repo" sparse-checkout set tests_data/basic tests_data/mitra

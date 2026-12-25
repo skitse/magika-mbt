@@ -8,7 +8,7 @@ trap 'rm -rf "$work"' EXIT
 raw=https://raw.githubusercontent.com/google/magika/python-v1.0.3/assets
 mkdir "$work/model"
 for f in models/standard_v3_3/model.onnx models/standard_v3_3/config.min.json content_types_kb.min.json; do
-  curl -fsSL --retry 3 -o "$work/model/${f##*/}" "$raw/$f"
+  curl -fsSL --retry 5 --retry-all-errors -o "$work/model/${f##*/}" "$raw/$f"
 done
 git -c advice.detachedHead=false clone -q --depth 1 --branch python-v1.0.3 https://github.com/google/magika "$work/magika"
 python3 -m venv "$work/venv"
