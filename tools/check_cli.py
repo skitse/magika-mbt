@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import subprocess
 import sys
 import sysconfig
@@ -50,6 +51,25 @@ class Run:
 
 def trunc3(score):
     return float(np.float32(np.trunc(np.float32(score) * np.float32(1000))) / np.float32(1000))
+
+
+SCORE = re.compile(rb'"score": ?([0-9.e-]+)')
+
+
+def last_digit(ours, theirs):
+    """两个分数是否只差在截断线上：这里的值确实截到了三位小数，和官方最多差一格。
+
+    模型输出有 1e-5 以内的浮点误差（加法顺序不同），正好跨过截断线时末位会差 1。
+    """
+    return abs(ours - trunc3(ours)) < 1e-9 and abs(ours - theirs) <= 0.001 + 1e-6
+
+
+def same_output(ours, theirs):
+    """(除分数末位外是否逐字节一致, 末位不同的分数个数)。"""
+    if SCORE.sub(b"#", ours) != SCORE.sub(b"#", theirs):
+        return False, 0
+    pairs = [(float(x), float(y)) for x, y in zip(SCORE.findall(ours), SCORE.findall(theirs)) if x != y]
+    return all(last_digit(x, y) for x, y in pairs), len(pairs)
 
 
 def answers(run, paths, mode, cwd):
@@ -152,8 +172,8 @@ def real(run, files, report=print, api=True):
         same, gap = differences(a, b)
         if gap:
             off.append(gap)
-        # 分数都截到三位小数，差在浮点误差以内时也可能差最后一位
-        if not same or gap > 0.001 + 1e-6:
+        if not same or (gap and not last_digit(json.loads(a)["result"]["value"]["score"],
+                                               json.loads(b)["result"]["value"]["score"])):
             bad.append(f"{path}：官方 {b[-300:]}，这里 {a[-300:]}")
     report(f"真实文件和官方命令行比：{len(files)} 个，不一致 {len(bad)} 个，分数末位不同 {len(off)} 个")
     if api:
@@ -209,13 +229,16 @@ def big_content():
 def behaviour(run, report=print):
     bad = []
     count = 0
+    rounded = 0
 
     def same(args, cwd, stdin=b"", env=None, only_code=False):
-        nonlocal count
+        nonlocal count, rounded
         count += 1
         a = run.call(run.cli, args, cwd, stdin, env)
         b = run.call(run.official, args, cwd, stdin, env)
-        if a[0] != b[0] or (not only_code and a[1] != b[1]):
+        matched, off = (True, 0) if only_code else same_output(a[1], b[1])
+        rounded += off
+        if a[0] != b[0] or not matched:
             # 从第一处不同的地方往后打印
             at = len(os.path.commonprefix([a[1], b[1]]))
             near = slice(max(at - 80, 0), at + 160)
@@ -292,7 +315,7 @@ def behaviour(run, report=print):
         finally:
             for name in ("noperm", "nodir"):
                 pathlib.Path(tmp, name).chmod(0o700)
-    report(f"边角情况：{count} 项，不一致 {len(bad)} 项")
+    report(f"边角情况：{count} 项，不一致 {len(bad)} 项；输出里分数末位不同的有 {rounded} 处")
     return bad
 
 
