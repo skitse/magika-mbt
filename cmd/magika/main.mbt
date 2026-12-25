@@ -75,7 +75,7 @@ fn command() -> @argparse.Command {
 
 ///|
 struct Flags {
-  mode : @magika.Mode
+  mode : @lib.Mode
   recursive : Bool
   follow : Bool
   json : Bool
@@ -99,7 +99,7 @@ fn colors_by_default() -> Bool {
 
 ///|
 /// 名字和官方 Python 包的 `PredictionMode` 一致。
-fn mode_of(name : String) -> @magika.Mode? {
+fn mode_of(name : String) -> @lib.Mode? {
   match name {
     "high_confidence" => Some(HighConfidence)
     "medium_confidence" => Some(MediumConfidence)
@@ -109,7 +109,7 @@ fn mode_of(name : String) -> @magika.Mode? {
 }
 
 ///|
-fn flags_of(matches : @argparse.Matches, mode : @magika.Mode) -> Flags {
+fn flags_of(matches : @argparse.Matches, mode : @lib.Mode) -> Flags {
   let on = fn(name) { matches.flags.get(name) is Some(true) }
   let template = match matches.values.get("format") {
     Some([.., custom]) => custom
@@ -188,7 +188,7 @@ async fn inspect_path(
   path : String,
 ) -> @report.Outcome? {
   if path == "-" {
-    return Some(Content(@magika.identify(read_stdin_ends(), mode=flags.mode)))
+    return Some(Content(@lib.identify(read_stdin_ends(), mode=flags.mode)))
   }
   match @fs.kind(path, follow_symlink=flags.follow) {
     Directory =>
@@ -204,16 +204,16 @@ async fn inspect_path(
         Some(Inode(@feature.directory_type))
       }
     SymLink => Some(Inode(@feature.symlink_type))
-    Regular => Some(Content(@magika.identify(read_ends(path), mode=flags.mode)))
+    Regular => Some(Content(@lib.identify(read_ends(path), mode=flags.mode)))
     // 管道、设备、套接字的大小是 0，官方报空文件。这里不打开它们，免得一直等
-    _ => Some(Content(@magika.identify(b"")))
+    _ => Some(Content(@lib.identify(b"")))
   }
 }
 
 ///|
 async fn run(flags : Flags, paths : Array[String]) -> Bool {
   let todo = paths.rev()
-  let undefined = @magika.identify(b"").dl
+  let undefined = @lib.identify(b"").dl
   let mut failed = false
   let mut printed = false
   if flags.json {

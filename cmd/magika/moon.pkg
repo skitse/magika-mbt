@@ -5,7 +5,7 @@ import {
   "moonbitlang/core/argparse",
   "moonbitlang/core/buffer",
   "moonbitlang/core/env",
-  "skitse/magika",
+  "skitse/magika" @lib,
   "skitse/magika/feature",
   "skitse/magika/internal/report",
 }
