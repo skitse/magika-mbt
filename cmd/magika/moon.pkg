@@ -1,0 +1,15 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/async/os_error",
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/env",
+  "skitse/magika",
+  "skitse/magika/feature",
+  "skitse/magika/internal/report",
+}
+
+supported_targets = "+native"
+
+pkgtype(kind: "executable")
