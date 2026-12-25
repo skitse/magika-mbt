@@ -1,0 +1,151 @@
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
+Registry index cloned successfully
+Symbols updated successfully
+Downloading moonbitlang/async@0.22.11
+Finished. moon: ran 45 tasks, now up to date
+Finished. moon: ran 26 tasks, now up to date
+Finished. moon: ran 95 tasks, now up to date
+Artifacts:
+  skitse/magika/cmd/magika         native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/cmd/magika/magika.exe
+  skitse/magika/examples/identify  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/examples/identify/identify.exe
+  skitse/magika/feature/check      native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/feature/check/check.exe
+  skitse/magika/nn/eval            native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/nn/eval/eval.exe
+Total tests: 11, passed: 11, failed: 0.
+== tools/ci.d/cli.sh
+Finished. moon: ran 9 tasks, now up to date
+Success: Installed `magika` to `/tmp/tmp.BZyugepdMJ/bin/magika`
+magika-mbt 0.1.0 standard_v3_3
+Usage: magika [options] [path...]
+
+Determines file content types using AI
+
+Arguments:
+  path...  Files to analyze. Use a dash (-) to read from standard input (only once)
+
+Options:
+  -h, --help                           Show help information.
+  -V, --version                        Show version information.
+  -r, --recursive                      Identifies files within directories instead of identifying the directory itself
+  --no-dereference                     Identifies symbolic links as is instead of following them
+  --colors                             Prints with colors regardless of terminal support
+  --no-colors                          Prints without colors regardless of terminal support
+  -s, --output-score                   Prints the prediction score in addition to the content type
+  -i, --mime-type                      Prints the MIME type instead of the content type description
+  -l, --label                          Prints a simple label instead of the content type description
+  --json                               Prints in JSON format
+  --jsonl                              Prints in JSONL format
+  --prediction-mode <prediction-mode>  Not in the official CLI: high_confidence (default), medium_confidence or best_guess
+  --format <format>                    Prints using a custom format: %p path, %l label, %d description, %g group, %m MIME type, %e extensions, %s score, %S score in percent, %b model output if overruled, %% a literal %
+程序大小 4645912 字节
+tools/ci.sh: Shell script (code)
+识别一个小文件（含启动、装权重）0.186 s
+tools/ci.sh: Shell script (code)
+官方命令行识别同一个文件 0.062 s
+/dev/null: Empty file (inode)
+只启动、不跑模型 0.004 s
+README 里引用的输出：
+README.md: Markdown document (text) 99%
+LICENSE: Generic text document (text) 99%
+moon.mod: Tom's obvious, minimal language (text) 88%
+tools/reference.py: Python source (code) 99%
+magika.mbt: Rust source (code) 66%
+.github/workflows/ci.yml: YAML source (code) 98%
+nn: A directory (inode) 100%
+feature/internal/window/moon.pkg: txt
+feature/internal/window/pkg.generated.mbti: txt [Low-confidence model best-guess: Rust source (code), score=0.345]
+feature/internal/window/window.mbt: rust
+-: Shell script (code)
+{"path":"tools/ci.sh","result":{"status":"ok","value":{"dl":{"description":"Shell script","extensions":["sh"],"group":"code","is_text":true,"label":"shell","mime_type":"text/x-shellscript"},"output":{"description":"Shell script","extensions":["sh"],"group":"code","is_text":true,"label":"shell","mime_type":"text/x-shellscript"},"score":0.9990000128746033}}}
+示例：
+python: python, Python source, score 0.9997634
+json: json, JSON document, score 0.8023029
+shell: shell, Shell script, score 0.9996865
+png header: png, PNG image, score 0.81262267
+empty: empty, Empty file, score 1
+Finished. moon: ran 5 tasks, now up to date
+Artifacts:
+  skitse/magika/cmd/magika  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/cmd/magika/magika.exe
+[0;93m2026-12-25 07:56:36.360782459 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+官方标准答案 by_path：207 条（三种置信模式），累计不一致 0 条
+官方标准答案 by_content：141 条（三种置信模式），累计不一致 0 条
+识别 3 GB 文件的内存峰值 88 MB
+边角情况：64 项，不一致 0 项；输出里分数末位不同的有 6 处
+真实文件和官方命令行比：468 个，不一致 0 个，分数末位不同 0 个
+真实文件和官方 Python 包比：468 个，不一致 0 个
+耗时：本项目 86.3 s，官方命令行 2.4 s（468 个文件，一次调用）
+命令行检查：不一致 0 处
+[0;93m2026-12-25 08:05:26.273908227 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+结尾那块读错位置：查出来了（large）
+标准输入丢掉结尾：查出来了（behaviour）
+置信模式没从命令行传下去：查出来了（golden）
+库函数忽略置信模式：查出来了（golden）
+把握不够时不标出来：查出来了（golden）
+不理 --no-dereference：查出来了（behaviour）
+目录项用自带的字符串顺序：查出来了（behaviour）
+JSON 分数不截断：查出来了（behaviour）
+== tools/ci.d/feature.sh
+Finished. moon: ran 5 tasks, now up to date
+[0;93m2026-12-25 08:16:13.716610276 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+官方取特征样例：9261 条，不一致 0 条
+官方标准答案（不进模型）：15 条，不一致 0 条
+官方标准答案（编号）：333 条，不一致 0 条
+官方标准答案（进模型）：333 条，不一致 0 条
+随机内容（不进模型）：1413 条，不一致 0 条
+随机内容（编号）：1633 条，不一致 0 条
+阈值两侧：1926 条，不一致 0 条
+并列最大：200 条，不一致 0 条
+[0;93m2026-12-25 08:16:32.687157045 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+去掉单类阈值：查出来了，不一致 {'官方标准答案（进模型）': 2, '阈值两侧': 23}
+去掉类别改写：查出来了，不一致 {'官方标准答案（进模型）': 11, '阈值两侧': 14}
+阈值改成大于：查出来了，不一致 {'阈值两侧': 415}
+阈值按单精度比：查出来了，不一致 {'阈值两侧': 11}
+跳过空白后的长度判断：查出来了，不一致 {'随机内容（不进模型）': 831}
+UTF-8 只看前 1024 字节：查出来了，不一致 {'随机内容（不进模型）': 47}
+不去开头空白：查出来了，不一致 {'官方取特征样例': 8840, '官方标准答案（编号）': 3, '随机内容（不进模型）': 831, '随机内容（编号）': 828}
+垂直制表符不算空白：查出来了，不一致 {'官方取特征样例': 9177, '随机内容（不进模型）': 174, '随机内容（编号）': 281}
+结尾从整个内容里找：查出来了，不一致 {'官方取特征样例': 3779, '随机内容（编号）': 247}
+== tools/ci.d/nn.sh
+Note: switching to '9f225aa480e675af44343b9160f077073ed1b752'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+写好 /tmp/tmp.SDgbcCxsxa/weights.mbt：12553697 字节
+机器：AMD EPYC 7763 64-Core Processor，4 核，15 GB 内存
+Finished. moon: ran 4 tasks, now up to date
+Artifacts:
+  skitse/magika/nn/eval  native  /home/runner/work/magika-mbt/magika-mbt/_build/native/release/build/nn/eval/eval.exe
+[0;93m2026-12-25 08:17:21.223204124 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+和官方 ONNX不一致 少数几种字符 7：类别 149 / 149，最大概率差 0.0001
+native：和对照版比 253 条，不一致 0 条，最大概率差 1.1e-05（少数几种字符 6）
+native：和官方 ONNX比 253 条，不一致 1 条，最大概率差 0.0001（少数几种字符 7）
+native：装载中位数 11.6 ms（16 次），单条推理中位数 176.2 ms，最慢 209.3 ms
+[0;93m2026-12-25 08:18:17.208239050 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+wasm-gc：和对照版比 26 条，不一致 0 条，最大概率差 2.7e-06（少数几种字符 24）
+wasm-gc：和官方 ONNX比 26 条，不一致 0 条，最大概率差 3e-06（tests_data/basic/json/doc.json）
+wasm-gc：装载中位数 8.5 ms（2 次），单条推理中位数 135.2 ms，最慢 439.8 ms
+[0;93m2026-12-25 08:18:23.743617779 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+js：和对照版比 9 条，不一致 0 条，最大概率差 3.6e-06（少数几种字符 1）
+js：和官方 ONNX比 9 条，不一致 0 条，最大概率差 5.8e-06（少数几种字符 1）
+js：装载中位数 57.5 ms（1 次），单条推理中位数 505.9 ms，最慢 547.0 ms
+Running moon check ...
+Finished. moon: ran 36 tasks, now up to date
+Check passed
+Package to /home/runner/work/magika-mbt/magika-mbt/_build/publish/skitse-magika-0.1.0.zip
+打包后 4345854 字节
+Created moon.work
+consumer ok 214 shell
