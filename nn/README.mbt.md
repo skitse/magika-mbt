@@ -63,4 +63,4 @@ GitHub Actions 的 `ubuntu-latest`（4 核，虚拟机），release 构建，单
 `tools/nn_check.py` 拿 253 条输入（官方仓库 `tests_data/basic`、`mitra` 里的文件，加上按固定种子生成的内容）和 `tools/reference.py`、官方 ONNX 模型各比一遍，要求类别一致、214 个概率的最大差不超过 0.0001。native 跑全部，wasm-gc 和 js 抽一部分。
 
 - 和 `reference.py`：全部通过，最大概率差 1.1e-5。
-- 和官方 ONNX：类别全部一致；有 1 条内容高度重复的输入概率差约 0.0001，略超线。原因见根目录 README 的“已知差异”。
+- 和官方 ONNX：类别全部一致；有 1 条内容高度重复的输入概率差约 0.0001，略超线。原因见根目录 README 的“已知限制”。
