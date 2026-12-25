@@ -1,4 +1,3 @@
 import {
-  "moonbitlang/core/json",
   "skitse/magika/feature",
 }
